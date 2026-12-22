@@ -1,0 +1,26 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tesla Europa-Registrierung</title>
+<style>body{font-family:-apple-system,sans-serif;margin:24px;line-height:1.5}input,button{font-size:17px;padding:12px;width:100%;box-sizing:border-box;margin:8px 0}button{background:#cc0000;color:#fff;border:0;border-radius:10px}#out{white-space:pre-wrap;background:#f2f2f2;padding:12px;border-radius:10px}</style></head>
+<body><h1>Tesla Europa-Registrierung</h1>
+<p>Georg, füge hier dein <b>Client Secret</b> ein und tippe auf den roten Button. Der Wert wird nur von deinem Handy direkt an Tesla geschickt, nicht gespeichert und nicht an Knuffel gesendet.</p>
+<input id="secret" type="password" placeholder="Client Secret hier einfügen" autocomplete="off">
+<button id="go">Europa-Registrierung starten</button>
+<div id="out">Bereit.</div>
+<script>
+const out=document.getElementById('out');
+document.getElementById('go').onclick=async()=>{
+ const secret=document.getElementById('secret').value.trim();
+ if(!secret){out.textContent='Bitte zuerst das Client Secret einfügen.';return;}
+ out.textContent='Schritt 1: Tesla-Token wird geholt …';
+ try{
+  const body=new URLSearchParams({grant_type:'client_credentials',client_id:'a5c56365-cfde-40d0-8386-d8fca79ed468',client_secret:secret,audience:'https://fleet-api.prd.eu.vn.cloud.tesla.com',scope:'openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds'});
+  const r=await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const t=await r.json();
+  if(!r.ok){out.textContent='Tesla hat den Token abgelehnt: '+JSON.stringify(t);return;}
+  out.textContent='Schritt 2: Europa-Registrierung wird geschickt …';
+  const r2=await fetch('https://fleet-api.prd.eu.vn.cloud.tesla.com/api/1/partner_accounts',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t.access_token},body:JSON.stringify({domain:'spyrico.github.io'})});
+  const t2=await r2.text();
+  out.textContent=(r2.ok?'Geschafft! Europa-Registrierung erfolgreich. Schreib Knuffel jetzt: fertig.\n':'Tesla-Antwort: ')+r2.status+' '+t2;
+ }catch(e){out.textContent='Fehler: '+e.message+'\nSchreib Knuffel diese Meldung.';}
+};
+</script></body></html>
