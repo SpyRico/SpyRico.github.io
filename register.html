@@ -14,7 +14,7 @@ document.getElementById('go').onclick=async()=>{
  out.textContent='Schritt 1: Tesla-Token wird geholt …';
  try{
   const body=new URLSearchParams({grant_type:'client_credentials',client_id:'a5c56365-cfde-40d0-8386-d8fca79ed468',client_secret:secret,audience:'https://fleet-api.prd.eu.vn.cloud.tesla.com',scope:'openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds'});
-  const r=await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const r=await fetch('https://auth.tesla.com/oauth2/v3/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
   const t=await r.json();
   if(!r.ok){out.textContent='Tesla hat den Token abgelehnt: '+JSON.stringify(t);return;}
   out.textContent='Schritt 2: Europa-Registrierung wird geschickt …';
